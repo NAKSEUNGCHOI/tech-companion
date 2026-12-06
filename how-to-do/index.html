@@ -446,6 +446,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#how-to-send-an-email-using-curl" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        how to send an email using curl
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -682,6 +693,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#how-to-send-an-email-using-curl" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        how to send an email using curl
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -732,6 +754,9 @@ gsettings set org.gnome.settings-daemon.plugins.power sleep-inactive-battery-typ
 - ❌ USB access: the ST-LINK rule isn't installed, so the debugger is still accessible only by root (crw-rw-r-- root root). Flashing from VS Code will fail with a permission error until you run:
 echo 'SUBSYSTEMS=="usb", ATTRS{idVendor}=="0483", MODE="0660", GROUP="plugdev", TAG+="uaccess"' | sudo tee /etc/udev/rules.d/49-stlink.rules
 sudo udevadm control --reload-rules &amp;&amp; sudo udevadm trigger</p>
+<h2 id="how-to-send-an-email-using-curl">how to send an email using curl</h2>
+<pre><code>$ curl --ssl-reqd   --url 'smtps://smtp.gmail.com:465'   --user '&lt;email&gt;@gmail.com:&lt;google app password&gt;'   --mail-from '&lt;email&gt;@gmail.com'   --mail-rcpt '&lt;email&gt;@gmail.com'   --upload-file atoi.c
+</code></pre>
 
 
 
