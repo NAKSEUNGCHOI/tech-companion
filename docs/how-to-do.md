@@ -41,3 +41,9 @@ Status:
 - ❌ USB access: the ST-LINK rule isn't installed, so the debugger is still accessible only by root (crw-rw-r-- root root). Flashing from VS Code will fail with a permission error until you run:
 echo 'SUBSYSTEMS=="usb", ATTRS{idVendor}=="0483", MODE="0660", GROUP="plugdev", TAG+="uaccess"' | sudo tee /etc/udev/rules.d/49-stlink.rules
 sudo udevadm control --reload-rules && sudo udevadm trigger
+
+## how to send an email using curl
+
+```
+$ curl --ssl-reqd   --url 'smtps://smtp.gmail.com:465'   --user '<email>@gmail.com:<google app password>'   --mail-from '<email>@gmail.com'   --mail-rcpt '<email>@gmail.com'   --upload-file atoi.c
+```
