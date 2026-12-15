@@ -548,6 +548,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#how-to-flash-a-new-fw-to-the-mcu" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        how to flash a new FW to the MCU
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -816,6 +827,17 @@
   
 </li>
       
+        <li class="md-nav__item">
+  <a href="#how-to-flash-a-new-fw-to-the-mcu" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        how to flash a new FW to the MCU
+      
+    </span>
+  </a>
+  
+</li>
+      
     </ul>
   
 </nav>
@@ -1048,6 +1070,10 @@ GPIOx-&gt;BSRR = ((odr &amp; PinMask) &lt;&lt; 16) | (~odr &amp; PinMask);    //
 <li>[ ] Call from <code>main.c</code> USER CODE blocks</li>
 <li>[ ] Verify: LEDs blink at 1 Hz; in the debugger, <code>GPIOC → ODR</code> bits 0–2 flip each toggle</li>
 </ul>
+<h2 id="how-to-flash-a-new-fw-to-the-mcu">how to flash a new FW to the MCU</h2>
+<pre><code>$ cmake --build --preset Debug
+$ STM32_Programmer_CLI -c port=SWD mode=UR -w build/Debug/1_1_debug_led.elf -v -rst
+</code></pre>
 
 
 
