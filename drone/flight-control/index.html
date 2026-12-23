@@ -543,6 +543,28 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#side-test-in-the-1_1-folder-bno080-teleplot" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Side test in the 1_1 folder: BNO080 + Teleplot
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#spi-chip-select-and-reading-c-macros" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SPI chip select and reading C macros
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -822,6 +844,28 @@
   
 </li>
         
+          <li class="md-nav__item">
+  <a href="#side-test-in-the-1_1-folder-bno080-teleplot" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Side test in the 1_1 folder: BNO080 + Teleplot
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#spi-chip-select-and-reading-c-macros" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        SPI chip select and reading C macros
+      
+    </span>
+  </a>
+  
+</li>
+        
       </ul>
     </nav>
   
@@ -913,6 +957,16 @@ One section per lab. Reference manual = <strong>RM0090</strong> (<code>labs/dron
 <td>VS Code + ST extension</td>
 <td>F5 (config type <code>stlinkgdbtarget</code>)</td>
 </tr>
+<tr>
+<td>Live graph of serial data</td>
+<td>Teleplot (VS Code extension)</td>
+<td>Ctrl+Shift+P → <strong>Teleplot: Start teleplot session</strong> → <strong>Read a serial port</strong> → <code>/dev/ttyUSB0</code>, 921600</td>
+</tr>
+<tr>
+<td>Read variables over SWD (no UART)</td>
+<td>STM32CubeMonitor (not installed yet)</td>
+<td>download from st.com</td>
+</tr>
 </tbody>
 </table>
 <ul>
@@ -956,6 +1010,46 @@ Your own <code>.c</code> files are never touched; add them in the top <code>CMak
 <td>F5: <code>connection timed out</code></td>
 <td>Picked "STM32 Launch GDB" (expects a server already running)</td>
 <td>Use <strong>STM32 Launch STLink GDB Server</strong>, or a <code>launch.json</code> with <code>stlinkgdbtarget</code></td>
+</tr>
+<tr>
+<td>F5 flashes old FW (code changes do nothing)</td>
+<td><code>launch.json</code> had no <code>preLaunchTask</code>, so F5 flashed the existing <code>build/Debug/*.elf</code> without building</td>
+<td>Add <code>.vscode/tasks.json</code> with a CMake Tools task (<code>"type": "cmake", "command": "build"</code>, label <code>CMake: build</code>) and <code>"preLaunchTask": "CMake: build"</code> in <code>launch.json</code></td>
+</tr>
+<tr>
+<td>F5 builds, but still flashes old FW</td>
+<td>CMake Tools active preset was <code>Release</code>, so the task built <code>build/Release/</code> while <code>launch.json</code> loads <code>build/Debug/</code></td>
+<td>Pin the task: <code>"preset": "Debug"</code> in <code>tasks.json</code></td>
+</tr>
+<tr>
+<td>Linker: <code>undefined reference to BNO080_...</code></td>
+<td>New <code>.c</code> files aren't built automatically</td>
+<td>Add them to <code>target_sources</code> in the top <code>CMakeLists.txt</code> (not <code>cmake/stm32cubemx/</code>, CubeMX overwrites it)</td>
+</tr>
+<tr>
+<td><code>implicit declaration of function 'printf'</code> is an <strong>error</strong></td>
+<td>GCC 14 made this an error (older GCC only warned)</td>
+<td><code>#include &lt;stdio.h&gt;</code> in that file</td>
+</tr>
+<tr>
+<td>Linker warnings <code>_close / _read / _write is not implemented</code></td>
+<td>newlib-nano stubs, unused</td>
+<td>Harmless; ignore</td>
+</tr>
+<tr>
+<td><code>printf("%f")</code> prints nothing</td>
+<td>newlib-nano has no float printf by default</td>
+<td>Print <code>(int)(x*100)</code> instead</td>
+</tr>
+<tr>
+<td><code>ST-LINK error (DEV_CONNECT_ERR)</code></td>
+<td>Probe can't reach the MCU</td>
+<td>Replug ST-LINK, check board power and SWD/NRST wires</td>
+</tr>
+<tr>
+<td>Teleplot: <code>Could not register service worker</code></td>
+<td>VS Code webview cache stuck</td>
+<td>Quit <strong>all</strong> VS Code processes (<code>pkill -f /usr/share/code</code>), delete <code>~/.config/Code/"Service Worker"</code>, reopen</td>
 </tr>
 </tbody>
 </table>
@@ -1069,6 +1163,123 @@ GPIOx-&gt;BSRR = ((odr &amp; PinMask) &lt;&lt; 16) | (~odr &amp; PinMask);    //
 <li>[ ] <code>App/led.c/.h</code>: <code>led_toggle()</code> (and friends)</li>
 <li>[ ] Call from <code>main.c</code> USER CODE blocks</li>
 <li>[ ] Verify: LEDs blink at 1 Hz; in the debugger, <code>GPIOC → ODR</code> bits 0–2 flip each toggle</li>
+</ul>
+<h3 id="side-test-in-the-1_1-folder-bno080-teleplot">Side test in the 1_1 folder: BNO080 + Teleplot</h3>
+<p>Key facts to remember:</p>
+<ul>
+<li><strong>printf path:</strong> <code>printf</code> → <code>_write()</code> in <code>main.c</code> → <strong>USART6, TX = PC6, 921600 baud</strong> → USB-UART adapter (<code>/dev/ttyUSB0</code>).</li>
+<li><strong><code>_write()</code> must wait on TXE, not <code>HAL_Delay(1)</code>:</strong> <code>while (!LL_USART_IsActiveFlag_TXE(USART6)) {}</code> before each byte. TXE = "data register empty, safe to write the next byte" (RM0090 §30.6.1, USART_SR bit 7). <code>HAL_Delay(1)</code> per byte is ~100× slower than the line (1 byte ≈ 11 µs at 921600).</li>
+<li><strong>Teleplot format:</strong> one value per line, <code>&gt;name:value\n</code>. Lines without <code>&gt;</code> only show in the console.</li>
+<li><strong>Sensor init:</strong> call <code>BNO080_Initialization()</code>, not <code>BNO080_GPIO_SPI_Initialization()</code>. The second one only sets up pins/SPI; without the reset + startup handshake the sensor ignores <code>enableRotationVector</code> → one print, then silence.</li>
+<li><strong><code>BNO080_enableRotationVector(2500)</code> = 2500 µs = 400 Hz</strong> (value is microseconds, <code>BNO080.c</code>). 400 Hz is the Rotation Vector maximum (BNO080 datasheet §6.9, Fig. 6-14). Actual rate can be 0.9–2.1× requested.</li>
+<li><strong>Measured:</strong> <code>Quaternion_Update</code> runs at <strong>~400 Hz</strong> (counter printed once per second as <code>&gt;rate:N</code>).</li>
+<li>Rate check trick: count calls, print every <code>HAL_GetTick() - last &gt;= 1000</code>, then <code>last += 1000</code> (no drift).</li>
+</ul>
+<h3 id="spi-chip-select-and-reading-c-macros">SPI chip select and reading C macros</h3>
+<p>Notes from replacing the copied <code>SPIx_SendByte</code> functions with one <code>spi_xfer(SPIx, data)</code> in <code>SpiHelper.c</code>.</p>
+<p><strong>Chip select (CS)</strong> is the pin that tells one sensor "this message is for you". Low = selected, high = released. Keep it low for the <strong>whole</strong> message: the first byte after CS goes low is the register address.</p>
+<pre><code class="language-c">CHIP_SELECT(ICM20602);                      // CS low: start
+spi_xfer(ICM20602_SPI_CHANNEL, reg | 0x80); // register address, top bit 1 = read
+val = spi_xfer(ICM20602_SPI_CHANNEL, 0x00); // dummy byte out, value comes back
+CHIP_DESELECT(ICM20602);                    // CS high: end
+</code></pre>
+<table>
+<thead>
+<tr>
+<th>Sensor</th>
+<th>SPI</th>
+<th>CS pin</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ICM20602</td>
+<td>SPI1</td>
+<td>PC4</td>
+</tr>
+<tr>
+<td>BNO080</td>
+<td>SPI2</td>
+<td>PB12</td>
+</tr>
+<tr>
+<td>LPS22HH</td>
+<td>SPI3</td>
+<td>PB6</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Trap: the original <code>CHIP_SELECT</code> ignores its argument.</strong> The pin names are fixed in the macro body:</p>
+<pre><code class="language-c">#define CHIP_SELECT(ICM20602)  LL_GPIO_ResetOutputPin(ICM20602_SPI_CS_PORT, ICM20602_SPI_CS_PIN)
+</code></pre>
+<ul>
+<li><code>ICM20602</code> in the brackets is only a parameter name. It is not the <code>ICM20602</code> struct, which stores measurements.</li>
+<li>Each sensor header defines its own <code>CHIP_SELECT</code>, so the last header included wins (warning: <code>"CHIP_SELECT" redefined</code>). In <code>main.c</code> that is <code>LPS22HH.h</code>, so <code>CHIP_SELECT(ICM20602)</code> there would select the LPS22HH.</li>
+</ul>
+<p><strong>Safer version:</strong> one copy in <code>SpiHelper.h</code>, replacing the three old ones.</p>
+<pre><code class="language-c">#define CHIP_SELECT(dev)    LL_GPIO_ResetOutputPin(dev##_SPI_CS_PORT, dev##_SPI_CS_PIN)
+#define CHIP_DESELECT(dev)  LL_GPIO_SetOutputPin(dev##_SPI_CS_PORT, dev##_SPI_CS_PIN)
+</code></pre>
+<p><code>##</code> joins two pieces of text into one name. The preprocessor (the text-replacement step before compiling) then keeps replacing until no macros are left:</p>
+<pre><code>dev##_SPI_CS_PORT  -&gt;  ICM20602_SPI_CS_PORT  -&gt;  GPIOC  -&gt;  ((GPIO_TypeDef *) GPIOC_BASE)
+</code></pre>
+<p><strong>Macro cheat sheet</strong></p>
+<table>
+<thead>
+<tr>
+<th>Syntax</th>
+<th>Meaning</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>#define NAME value</code></td>
+<td>Name for a value</td>
+<td><code>#define ICM20602_SPI_CS_PORT GPIOC</code></td>
+</tr>
+<tr>
+<td><code>#define F(x) ...</code></td>
+<td>Macro with a parameter</td>
+<td><code>#define READ_BIT(REG, BIT) ((REG) &amp; (BIT))</code></td>
+</tr>
+<tr>
+<td><code>a##b</code></td>
+<td>Join into one name</td>
+<td><code>dev##_SPI_CS_PIN</code></td>
+</tr>
+<tr>
+<td><code>#x</code></td>
+<td>Turn into a string</td>
+<td><code>#define NAME_OF(x) #x</code></td>
+</tr>
+<tr>
+<td><code>\</code> at line end</td>
+<td>Macro continues on the next line</td>
+<td><code>__HAL_RCC_GPIOA_CLK_ENABLE()</code></td>
+</tr>
+<tr>
+<td><code>do { ... } while(0)</code></td>
+<td>Several lines act as one statement (safe after <code>if</code>)</td>
+<td>same macro</td>
+</tr>
+<tr>
+<td><code>#ifndef</code> / <code>#endif</code></td>
+<td>Include code only if a name isn't defined</td>
+<td>header guard in <code>SpiHelper.h</code></td>
+</tr>
+<tr>
+<td><code>_Pos</code> / <code>_Msk</code></td>
+<td>Bit number / that bit set to 1</td>
+<td><code>SPI_SR_TXE_Pos</code> = 1, <code>SPI_SR_TXE_Msk</code> = 0x2</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong>Use brackets:</strong> with <code>#define DOUBLE(x) x + x</code>, <code>DOUBLE(2) * 3</code> is 8, not 12. Write <code>((x) + (x))</code>.</li>
+<li><strong>Arguments can run twice:</strong> with <code>#define SQUARE(x) ((x) * (x))</code>, <code>SQUARE(i++)</code> increments <code>i</code> twice.</li>
+<li><strong>No <code>;</code> at the end of a <code>#define</code>:</strong> it gets pasted into the code too.</li>
+<li><strong>See the expanded code:</strong> <code>arm-none-eabi-gcc -E test.c</code> stops after the preprocessor. In VS Code, hover over the macro or press F12.</li>
 </ul>
 <h2 id="how-to-flash-a-new-fw-to-the-mcu">how to flash a new FW to the MCU</h2>
 <pre><code>$ cmake --build --preset Debug
